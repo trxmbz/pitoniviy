@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PyStep — учим Python по шагам</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17233f;--mut:#6a7792;--line:#dbe3f0;--blue:#3776ab;--blued:#2a5a87;--yel:#ffd43b;--yeld:#d6a800;--ok:#2e9e5b;--okbg:#dcf5e6;--bad:#d64545;--badbg:#fde4e4;--code:#17233f;--codet:#f3f6fb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1830;--card:#182444;--ink:#eef2fb;--mut:#9aa7c4;--line:#2a3860;--okbg:#14382a;--badbg:#411f24;--code:#0a1122;--codet:#e7edf9}}
+:root[data-theme="dark"]{--bg:#0f1830;--card:#182444;--ink:#eef2fb;--mut:#9aa7c4;--line:#2a3860;--okbg:#14382a;--badbg:#411f24;--code:#0a1122;--codet:#e7edf9}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:600;font-size:17px;line-height:1.45}
+*{box-sizing:border-box}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.top h1{font-size:22px;font-weight:900;margin:0;color:var(--blue)}
+.stat{font-weight:900;display:flex;gap:4px;align-items:center}
+.stats{display:flex;gap:14px}
+.path{padding:8px 16px 40px;display:flex;flex-direction:column;gap:6px}
+.unit{font-weight:900;font-size:18px;margin:18px 0 6px}
+.unit small{display:block;color:var(--mut);font-weight:600;font-size:14px}
+.node{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.node:disabled{opacity:.5;cursor:not-allowed}
+.node .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--blue);box-shadow:0 5px 0 var(--blued);flex:none}
+.node.done .ic{background:var(--yel);box-shadow:0 5px 0 var(--yeld)}
+.node.lock .ic{background:var(--line);box-shadow:0 5px 0 var(--mut)}
+.node b{display:block;font-weight:900}
+.node span{color:var(--mut);font-size:14px}
+.node:focus-visible,.btn:focus-visible,.opt:focus-visible,input:focus-visible,.x:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.lh{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.x{background:none;border:0;font-size:26px;color:var(--mut);cursor:pointer;padding:0 4px;font-family:inherit}
+.bar{flex:1;height:16px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--yel);border-radius:9px;transition:width .35s}
+.body{flex:1;padding:8px 20px 20px}
+.body h2{font-size:24px;font-weight:900;margin:8px 0 12px}
+.body p{margin:0 0 12px}
+pre{background:var(--code);color:var(--codet);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:15px;line-height:1.6;padding:14px 16px;border-radius:16px;overflow-x:auto;margin:10px 0;white-space:pre}
+code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.9em;background:var(--line);padding:1px 6px;border-radius:6px}
+.out{font-size:14px;color:var(--mut);margin:-4px 0 12px}
+.out pre{margin:4px 0 0;background:var(--card);color:var(--ink);border:2px dashed var(--line);padding:10px 14px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{font:inherit;font-weight:800;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--card))}
+input.ans{width:100%;font:inherit;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:17px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:12px}
+.foot{padding:14px 20px calc(14px + 0px);border-top:2px solid transparent;position:sticky;bottom:0;background:var(--bg)}
+.foot.ok{background:var(--okbg);border-color:var(--ok)}
+.foot.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{font-weight:900;margin-bottom:10px}
+.foot.ok .fb{color:var(--ok)}.foot.bad .fb{color:var(--bad)}
+.btn{width:100%;font:inherit;font-weight:900;font-size:17px;padding:15px;border-radius:16px;border:0;border-bottom:5px solid var(--blued);background:var(--blue);color:#fff;cursor:pointer}
+.btn:disabled{background:var(--line);border-color:var(--mut);color:var(--mut);cursor:not-allowed}
+.foot.bad .btn{background:var(--bad);border-color:#9c2f2f}
+.foot.ok .btn{background:var(--ok);border-color:#1f7342}
+.end{text-align:center;padding-top:40px}
+.end .big{font-size:72px}
+.end .xp{display:inline-block;margin:14px 0;padding:10px 22px;border-radius:16px;background:var(--yel);color:#3a2d00;font-weight:900;font-size:22px}
+.fail .xp{background:var(--badbg);color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var LS={xp:0,done:[],streak:0,day:""};
+try{var s=JSON.parse(localStorage.getItem("pystep")||"null");if(s)LS=s}catch(e){}
+function save(){try{localStorage.setItem("pystep",JSON.stringify(LS))}catch(e){}}
+
+var U=[
+{t:"Основы",d:"Первые строчки кода",L:[
+{id:1,ic:"💬",t:"Команда print",th:"<p>Функция <code>print()</code> выводит текст на экран. Текст пишут в кавычках. Строка после <code>#</code> — комментарий: Python её пропускает.</p>",ex:'# приветствие\nprint("Привет, мир!")',ou:"Привет, мир!",
+q:[{k:"c",q:"Какая функция выводит текст на экран?",o:["print","echo","show","write"],a:"print"},
+{k:"f",q:"Допиши код, чтобы вывести слово Привет:",c:'___("Привет")',a:["print"]},
+{k:"c",q:"Как начинается комментарий в Python?",o:["//","#","--","/*"],a:"#"},
+{k:"f",q:"Что выведет программа? Введи результат.",c:'print("Hi", "Bob")',a:["Hi Bob"]}]},
+{id:2,ic:"📦",t:"Переменные",th:"<p>Переменная — это имя, под которым хранится значение. Знак <code>=</code> кладёт значение в переменную. Основные типы: <code>int</code> (целые), <code>float</code> (дробные), <code>str</code> (строки).</p>",ex:'name = "Аня"\nage = 15\nprint(name, age)',ou:"Аня 15",
+q:[{k:"c",q:"Какой тип у значения 3.14?",o:["int","str","float","bool"],a:"float"},
+{k:"f",q:"Что выведет программа?",c:"x = 5\nprint(x + 2)",a:["7"]},
+{k:"c",q:"Что выведет print(\"2\" + \"3\")?",o:["5","23","ошибку","\"2\" + \"3\""],a:"23"},
+{k:"f",q:"Допиши функцию, которая показывает тип значения:",c:"print(___(5))",a:["type"]}]},
+{id:3,ic:"🧮",t:"Арифметика",th:"<p>Кроме <code>+ - *</code> есть: <code>/</code> — обычное деление (результат дробный), <code>//</code> — целочисленное, <code>%</code> — остаток, <code>**</code> — степень.</p>",ex:"print(7 / 2)\nprint(7 // 2)\nprint(7 % 2)\nprint(2 ** 3)",ou:"3.5\n3\n1\n8",
+q:[{k:"f",q:"Что выведет программа?",c:"print(7 // 2)",a:["3"]},
+{k:"f",q:"Что выведет программа?",c:"print(7 % 2)",a:["1"]},
+{k:"f",q:"Что выведет программа?",c:"print(2 ** 3)",a:["8"]},
+{k:"c",q:"Чему равно 7 / 2 в Python?",o:["3","3.5","4","1"],a:"3.5"}]}]},
+{t:"Логика",d:"Условия и циклы",L:[
+{id:4,ic:"🔀",t:"Условия if",th:"<p>Условие позволяет выбирать, какой код выполнить. После условия ставят двоеточие, а код внутри блока пишут с отступом. Сравнение на равенство — <code>==</code>, а один знак <code>=</code> только присваивает.</p>",ex:'x = 5\nif x > 3:\n    print("много")\nelse:\n    print("мало")',ou:"много",
+q:[{k:"c",q:"Что нужно поставить в конце строки с if?",o:[";",":",")","{"],a:":"},
+{k:"f",q:"Что выведет программа?",c:'x = 5\nif x > 3:\n    print("да")\nelse:\n    print("нет")',a:["да"]},
+{k:"f",q:"Допиши оператор «равно»:",c:"if x ___ 10:",a:["=="]},
+{k:"c",q:"Какое слово проверяет второе условие после if?",o:["else","elif","then","also"],a:"elif"}]},
+{id:5,ic:"🔁",t:"Цикл for",th:"<p>Цикл <code>for</code> повторяет код. Функция <code>range(n)</code> даёт числа от 0 до n−1, то есть <code>range(3)</code> — это 0, 1, 2.</p>",ex:"for i in range(3):\n    print(i)",ou:"0\n1\n2",
+q:[{k:"c",q:"Какие числа даёт range(3)?",o:["1, 2, 3","0, 1, 2","0, 1, 2, 3","1, 2"],a:"0, 1, 2"},
+{k:"f",q:"Допиши функцию:",c:"for i in ___(5):\n    print(i)",a:["range"]},
+{k:"f",q:"Что выведет программа?",c:"s = 0\nfor i in range(4):\n    s += i\nprint(s)",a:["6"]},
+{k:"f",q:"Что выведет программа? Числа через пробел.",c:"for i in range(3):\n    print(i * 2)",a:["0 2 4"]}]}]},
+{t:"Структуры",d:"Списки и функции",L:[
+{id:6,ic:"📋",t:"Списки",th:"<p>Список хранит несколько значений в квадратных скобках. Нумерация начинается с 0, а индекс <code>-1</code> — последний элемент. <code>len()</code> считает элементы, <code>append()</code> добавляет в конец.</p>",ex:'fruits = ["яблоко", "груша"]\nfruits.append("слива")\nprint(len(fruits))\nprint(fruits[0])',ou:"3\nяблоко",
+q:[{k:"f",q:"Что выведет программа?",c:"nums = [10, 20, 30]\nprint(nums[1])",a:["20"]},
+{k:"f",q:"Что выведет программа?",c:"print(len([1, 2, 3, 4]))",a:["4"]},
+{k:"f",q:"Допиши метод, который добавляет элемент:",c:"nums.___(5)",a:["append"]},
+{k:"f",q:"Что выведет программа?",c:"print([1, 2, 3][-1])",a:["3"]}]},
+{id:7,ic:"⚙️",t:"Функции",th:"<p>Функция — это именованный кусок кода, который можно вызывать много раз. Её объявляют словом <code>def</code>, а результат отдают через <code>return</code>.</p>",ex:"def add(a, b):\n    return a + b\n\nprint(add(2, 3))",ou:"5",
+q:[{k:"f",q:"Допиши слово, которым объявляют функцию:",c:"___ add(a, b):\n    return a + b",a:["def"]},
+{k:"f",q:"Что выведет программа?",c:"def add(a, b):\n    return a + b\nprint(add(2, 3))",a:["5"]},
+{k:"c",q:"Что делает return?",o:["Печатает текст","Возвращает значение из функции","Завершает программу","Создаёт переменную"],a:"Возвращает значение из функции"},
+{k:"f",q:"Что выведет программа?",c:'def greet(name):\n    return "Hi, " + name\nprint(greet("Bob"))',a:["Hi, Bob"]}]}]}
+];
+var ALL=[];U.forEach(function(u){u.L.forEach(function(l){ALL.push(l)})});
+var app=document.getElementById("app");
+function el(h){var d=document.createElement("div");d.innerHTML=h;return d}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function norm(t){return String(t).replace(/"/g,"'").replace(/\s+/g," ").trim().toLowerCase()}
+
+function home(){
+  var next=ALL.findIndex(function(l){return LS.done.indexOf(l.id)<0});
+  var h='<div class="top"><h1>PyStep</h1><div class="stats"><div class="stat">🔥 '+LS.streak+'</div><div class="stat">⭐ '+LS.xp+'</div></div></div><div class="path">';
+  U.forEach(function(u,ui){
+    h+='<div class="unit">Раздел '+(ui+1)+'. '+u.t+'<small>'+u.d+'</small></div>';
+    u.L.forEach(function(l){
+      var i=ALL.indexOf(l),dn=LS.done.indexOf(l.id)>=0,lk=next>=0&&i>next;
+      h+='<button class="node '+(dn?'done':lk?'lock':'')+'" '+(lk?'disabled':'')+' data-id="'+l.id+'"><div class="ic">'+(dn?'✓':lk?'🔒':l.ic)+'</div><div><b>'+l.t+'</b><span>'+(dn?'Пройдено, можно повторить':lk?'Сначала пройди предыдущий урок':'Теория и 4 задания')+'</span></div></button>';
+    });
+  });
+  h+='</div>';
+  app.innerHTML=h;
+  app.querySelectorAll(".node").forEach(function(b){b.onclick=function(){start(+b.dataset.id)}});
+}
+
+var R;
+function start(id){R={l:ALL.find(function(l){return l.id===id}),i:-1,hp:5,sel:null,chk:false,ok:0};lesson()}
+function head(){
+  var n=R.l.q.length,p=R.i<0?0:R.i/n*100;
+  return '<div class="lh"><button class="x" aria-label="Закрыть урок" id="cl">×</button><div class="bar"><i style="width:'+p+'%"></i></div><div class="stat">❤️ '+R.hp+'</div></div>';
+}
+function lesson(){
+  var l=R.l,h=head();
+  if(R.i<0){
+    h+='<div class="body"><h2>'+l.t+'</h2>'+l.th+'<pre>'+esc(l.ex)+'</pre><div class="out">Результат:<pre>'+esc(l.ou)+'</pre></div></div><div class="foot"><button class="btn" id="go">Начать практику</button></div>';
+    app.innerHTML=h;
+    document.getElementById("go").onclick=function(){R.i=0;lesson()};
+  }else{
+    var q=l.q[R.i];
+    h+='<div class="body"><h2>'+q.q+'</h2>'+(q.c?'<pre>'+esc(q.c)+'</pre>':'');
+    if(q.k==="c"){h+='<div class="opts">'+q.o.map(function(o,j){return '<button class="opt" data-j="'+j+'">'+esc(o)+'</button>'}).join("")+'</div>'}
+    else{h+='<input class="ans" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Твой ответ">'}
+    h+='</div><div class="foot" id="ft"><button class="btn" id="ck" disabled>Проверить</button></div>';
+    app.innerHTML=h;
+    var ck=document.getElementById("ck");
+    if(q.k==="c"){
+      app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
+        if(R.chk)return;app.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")});
+        b.classList.add("sel");R.sel=q.o[+b.dataset.j];ck.disabled=false}});
+    }else{
+      var inp=document.getElementById("in");
+      inp.oninput=function(){R.sel=inp.value;ck.disabled=!inp.value.trim()};
+      inp.onkeydown=function(e){if(e.key==="Enter"&&!ck.disabled)ck.click()};
+      inp.focus();
+    }
+    ck.onclick=check;
+  }
+  document.getElementById("cl").onclick=function(){home()};
+}
+function check(){
+  var q=R.l.q[R.i],ok=q.k==="c"?R.sel===q.a:q.a.some(function(a){return norm(a)===norm(R.sel)});
+  R.chk=true;if(ok)R.ok++;else R.hp--;
+  var ft=document.getElementById("ft"),last=R.i===R.l.q.length-1,dead=R.hp<=0;
+  ft.className="foot "+(ok?"ok":"bad");
+  ft.innerHTML='<div class="fb">'+(ok?"Верно!":"Не совсем. Правильный ответ: "+esc(q.a[0]||q.a))+'</div><button class="btn" id="nx">'+(dead||last?"Завершить":"Дальше")+'</button>';
+  if(q.k==="c"){app.querySelectorAll(".opt").forEach(function(b){b.disabled=true})}
+  else document.getElementById("in").disabled=true;
+  document.getElementById("nx").onclick=function(){
+    if(dead)return finish(false);
+    if(last)return finish(true);
+    R.i++;R.sel=null;R.chk=false;lesson();
+  };
+  document.getElementById("nx").focus();
+}
+function finish(win){
+  var xp=win?10+R.hp*2:0;
+  if(win){
+    if(LS.done.indexOf(R.l.id)<0)LS.done.push(R.l.id);
+    LS.xp+=xp;
+    var t=new Date(),td=t.toDateString(),y=new Date(t-864e5).toDateString();
+    if(LS.day!==td){LS.streak=LS.day===y?LS.streak+1:1;LS.day=td}
+    save();
+  }
+  app.innerHTML='<div class="body end '+(win?"":"fail")+'"><div class="big">'+(win?"🎉":"💔")+'</div><h2>'+(win?"Урок пройден!":"Жизни закончились")+'</h2><p>'+(win?"Верных ответов: "+R.ok+" из "+R.l.q.length:"Перечитай теорию и попробуй ещё раз.")+'</p><div class="xp">'+(win?"+"+xp+" ⭐":"Попробуй снова")+'</div></div><div class="foot"><button class="btn" id="hm">'+(win?"Продолжить":"К урокам")+'</button>'+(win?"":'<button class="btn" id="rt" style="margin-top:10px">Повторить урок</button>')+'</div>';
+  document.getElementById("hm").onclick=home;
+  var rt=document.getElementById("rt");if(rt)rt.onclick=function(){start(R.l.id)};
+}
+home();
+</script>
+</body>
+</html>
