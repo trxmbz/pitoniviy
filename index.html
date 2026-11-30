@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Питонизированный — учим Python по шагам</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17233f;--mut:#6a7792;--line:#dbe3f0;--blue:#3776ab;--blued:#2a5a87;--yel:#ffd43b;--yeld:#d6a800;--ok:#2e9e5b;--okbg:#dcf5e6;--bad:#d64545;--badbg:#fde4e4;--code:#17233f;--codet:#f3f6fb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1830;--card:#182444;--ink:#eef2fb;--mut:#9aa7c4;--line:#2a3860;--okbg:#14382a;--badbg:#411f24;--code:#0a1122;--codet:#e7edf9}}
+:root[data-theme="dark"]{--bg:#0f1830;--card:#182444;--ink:#eef2fb;--mut:#9aa7c4;--line:#2a3860;--okbg:#14382a;--badbg:#411f24;--code:#0a1122;--codet:#e7edf9}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:600;font-size:17px;line-height:1.45}
+*{box-sizing:border-box}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.top h1{font-size:20px;font-weight:900;margin:0;color:var(--blue)}
+.stat{font-weight:900;white-space:nowrap}
+.stats{display:flex;gap:14px}
+.path{padding:4px 16px 40px;display:flex;flex-direction:column;gap:10px}
+.unit{font-weight:900;font-size:18px;margin:16px 0 0}
+.unit small{display:block;color:var(--mut);font-weight:600;font-size:14px}
+.node{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.node:disabled{opacity:.5;cursor:not-allowed}
+.node .ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--blue);box-shadow:0 4px 0 var(--blued);flex:none;color:#fff;font-weight:900}
+.node.p .ic{background:#7a4fc4;box-shadow:0 4px 0 #583593}
+.node.done .ic{background:var(--yel);box-shadow:0 4px 0 var(--yeld);color:#3a2d00}
+.node.lock .ic{background:var(--line);box-shadow:0 4px 0 var(--mut)}
+.node b{display:block;font-weight:900}
+.node span{color:var(--mut);font-size:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.lh{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.x{background:none;border:0;font-size:28px;color:var(--mut);cursor:pointer;padding:0 4px;font-family:inherit}
+.bar{flex:1;height:16px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:9px;transition:width .35s}
+.ttl{flex:1;font-weight:900;font-size:18px}
+.body{flex:1;padding:8px 20px 190px}
+.body h2{font-size:23px;font-weight:900;margin:8px 0 12px}
+.body p{margin:0 0 12px}
+pre{background:var(--code);color:var(--codet);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:15px;line-height:1.6;padding:14px 16px;border-radius:16px;overflow-x:auto;margin:10px 0}
+code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.9em;background:var(--line);padding:1px 6px;border-radius:6px}
+.out{font-size:14px;color:var(--mut)}
+.out pre{margin:4px 0 0;background:var(--card);color:var(--ink);border:2px dashed var(--line);padding:10px 14px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{font:inherit;font-weight:800;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--card))}
+input.ans{width:100%;font:inherit;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:17px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:12px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);z-index:6}
+.fi{max-width:480px;margin:0 auto;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px))}
+.foot.ok{background:var(--okbg);border-color:var(--ok)}
+.foot.bad{background:var(--badbg);border-color:var(--bad)}
+.fbr{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.fic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;flex:none}
+.ok .fic{background:var(--ok)}.bad .fic{background:var(--bad)}
+.fbt{min-width:0;flex:1}
+.fbt b{display:block;font-size:20px;font-weight:900;line-height:38px}
+.ok .fbt b{color:var(--ok)}.bad .fbt b{color:var(--bad)}
+.fbt span{display:block;font-size:14px;color:var(--ink)}
+.ca{margin:6px 0;padding:8px 12px;font-size:14px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.btn{display:block;width:100%;font:inherit;font-weight:900;font-size:17px;padding:15px;border-radius:16px;border:0;border-bottom:5px solid var(--blued);background:var(--blue);color:#fff;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--blue);border:2px solid var(--line);border-bottom-width:4px;margin-top:10px}
+.btn:disabled{background:var(--line);border-color:var(--mut);color:var(--mut);cursor:not-allowed}
+.bad .btn{background:var(--bad);border-color:#9c2f2f}
+.ok .btn{background:var(--ok);border-color:#1f7342}
+.end{text-align:center;padding-top:40px}
+.end .big{font-size:72px}
+.end .xp{display:inline-block;margin:10px 0;padding:10px 22px;border-radius:16px;background:var(--yel);color:#3a2d00;font-weight:900;font-size:22px}
+.fail .xp{background:var(--badbg);color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var LS={xp:0,done:[],th:[],streak:0,day:""};
+try{var sv=JSON.parse(localStorage.getItem("pystep")||"null");if(sv)LS=Object.assign(LS,sv)}catch(e){}
+LS.done.forEach(function(i){if(LS.th.indexOf(i)<0)LS.th.push(i)});
+function save(){try{localStorage.setItem("pystep",JSON.stringify(LS))}catch(e){}}
+function RI(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[RI(0,a.length-1)]}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=RI(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+function C(q,o,a,c){return{k:"c",q:q,o:o,a:a,c:c}}
+function F(q,c,a){return{k:"f",q:q,c:c,a:[].concat(a)}}
+function P(c,a){return F("Что выведет программа?",c,a)}
+function L(id,ic,t,th,ex,ou,q,g){return{id:id,ic:ic,t:t,th:th,ex:ex,ou:ou,q:q,g:g||[]}}
+/* генераторы: каждый раз новые числа и слова */
+function gPr(){var w=shuf(["кот","дом","код","Python","мир","сайт"]);return P('print("'+w[0]+'", "'+w[1]+'")',w[0]+" "+w[1])}
+function gAr(ops){return function(){var a=RI(5,30),b=RI(2,9),o=pick(ops),v;
+if(o=="**"){a=RI(2,5);b=RI(2,3);v=Math.pow(a,b)}else if(o=="//")v=Math.floor(a/b);else if(o=="%")v=a%b;else if(o=="+")v=a+b;else if(o=="-")v=a-b;else v=a*b;
+return P("print("+a+" "+o+" "+b+")",String(v))}}
+function gIf(){var x=RI(1,20),t=RI(1,20);return P("x = "+x+"\nif x > "+t+':\n    print("да")\nelse:\n    print("нет")',x>t?"да":"нет")}
+function gLp(){var n=RI(3,6),k=RI(2,5);if(Math.random()<.5)return P("s = 0\nfor i in range("+n+"):\n    s += "+k+"\nprint(s)",String(n*k));var r=[];for(var i=0;i<n;i++)r.push(i*k);return P("for i in range("+n+"):\n    print(i * "+k+")",r.join(" "))}
+function gLs(){var a=[],i;for(i=0;i<4;i++)a.push(RI(1,50));var c="nums = ["+a.join(", ")+"]\n",t=RI(0,2);if(t==0){i=RI(0,3);return P(c+"print(nums["+i+"])",String(a[i]))}if(t==1)return P(c+"print(nums[-1])",String(a[3]));return P(c+"nums.append("+RI(1,9)+")\nprint(len(nums))","5")}
+function gFn(){var a=RI(2,9),b=RI(2,9),c=RI(1,9);return P("def f(a, b):\n    return a * b + "+c+"\nprint(f("+a+", "+b+"))",String(a*b+c))}
+function gSt(){var w=pick(["python","программа","алгоритм","клавиатура","код"]),s='"'+w+'"',o=[["len("+s+")",w.length],[s+".upper()",w.toUpperCase()],[s+"[0]",w[0]],[s+"[-1]",w[w.length-1]],[s+"[1:3]",w.slice(1,3)]][RI(0,4)];return P("print("+o[0]+")",String(o[1]))}
+function gBl(){var a=RI(1,9),b=RI(1,9),o=pick(["and","or"]),v=o=="and"?(a>4&&b<6):(a>4||b<6);return P("a = "+a+"\nb = "+b+"\nprint(a > 4 "+o+" b < 6)",v?"True":"False")}
+function gWh(){var n=RI(5,15),k=pick([2,3]),x=0;while(x<n)x+=k;return P("x = 0\nwhile x < "+n+":\n    x += "+k+"\nprint(x)",String(x))}
+function gDc(){var ks=["a","b","c"],v={};ks.forEach(function(k){v[k]=RI(1,9)});var c="d = {"+ks.map(function(k){return'"'+k+'": '+v[k]}).join(", ")+"}\n",k=pick(ks);if(Math.random()<.5)return P(c+'print(d["'+k+'"])',String(v[k]));return P(c+'print(d["a"] + d["c"])',String(v.a+v.c))}
+
+var U=[
+{t:"Основы",d:"Первые шаги в Python",L:[
+L(1,"💬","Команда print","<p>Функция <code>print()</code> выводит текст на экран. Текст пишут в кавычках. Строка после <code>#</code> — комментарий: Python её пропускает.</p>",'# приветствие\nprint("Привет, мир!")',"Привет, мир!",
+[C("Какая функция выводит текст на экран?",["print","echo","show","write"],"print"),
+F("Допиши код, чтобы вывести слово Привет:",'___("Привет")',"print"),
+C("Как начинается комментарий в Python?",["//","#","--","/*"],"#"),
+P('print("Hi", "Bob")',"Hi Bob")],[gPr]),
+L(2,"📦","Переменные","<p>Переменная — это имя, под которым хранится значение. Знак <code>=</code> кладёт значение в переменную. Типы: <code>int</code> (целые), <code>float</code> (дробные), <code>str</code> (строки).</p>",'name = "Аня"\nage = 15\nprint(name, age)',"Аня 15",
+[C("Какой тип у значения 3.14?",["int","str","float","bool"],"float"),
+P("x = 5\nprint(x + 2)","7"),
+C('Что выведет print("2" + "3")?',["5","23","ошибку",'"2" + "3"'],"23"),
+F("Допиши функцию, которая показывает тип значения:","print(___(5))","type"),
+P("a = 4\nb = a * 3\nprint(b)","12")],[gAr(["+","-","*"])]),
+L(3,"🧮","Арифметика","<p>Кроме <code>+ - *</code> есть: <code>/</code> — обычное деление (результат дробный), <code>//</code> — целочисленное, <code>%</code> — остаток, <code>**</code> — степень.</p>","print(7 / 2)\nprint(7 // 2)\nprint(7 % 2)\nprint(2 ** 3)","3.5\n3\n1\n8",
+[P("print(7 // 2)","3"),P("print(7 % 2)","1"),P("print(2 ** 3)","8"),
+C("Чему равно 7 / 2 в Python?",["3","3.5","4","1"],"3.5"),
+P("print(10 + 2 * 3)","16")],[gAr(["//","%","**","+","*"])])]},
+{t:"Условия",d:"Программа делает выбор",L:[
+L(4,"🔀","Условия if","<p>Условие позволяет выбирать, какой код выполнить. После условия ставят двоеточие, а код внутри блока пишут с отступом. Равенство проверяют через <code>==</code>, а одиночный <code>=</code> только присваивает.</p>",'x = 5\nif x > 3:\n    print("много")\nelse:\n    print("мало")',"много",
+[C("Что нужно поставить в конце строки с if?",[";",":",")","{"],":"),
+P('x = 5\nif x > 3:\n    print("да")\nelse:\n    print("нет")',"да"),
+F("Допиши оператор «равно»:","if x ___ 10:","=="),
+C("Какое слово проверяет второе условие после if?",["else","elif","then","also"],"elif"),
+P('x = 7\nif x > 10:\n    print("A")\nelif x > 5:\n    print("B")\nelse:\n    print("C")',"B")],[gIf]),
+L(9,"🧠","Логика and, or, not","<p>Сравнения дают <code>True</code> или <code>False</code>: <code>&gt; &lt; &gt;= &lt;= == !=</code>. Их можно объединять: <code>and</code> — оба верны, <code>or</code> — хотя бы одно верно, <code>not</code> — переворачивает значение.</p>","x = 7\nprint(x > 5 and x < 10)\nprint(not x == 7)","True\nFalse",
+[P("print(3 > 5 or 2 < 4)","True"),P("print(not True)","False"),
+C("Какой оператор означает «не равно»?",["!=","=!","<>","=/="],"!="),
+P("x = 4\nprint(x > 2 and x < 4)","False"),
+C("Чему равно True and False?",["True","False","0","Ошибка"],"False")],[gBl])]},
+{t:"Циклы",d:"Повторяем действия",L:[
+L(5,"🔁","Цикл for","<p>Цикл <code>for</code> повторяет код. Функция <code>range(n)</code> даёт числа от 0 до n−1, то есть <code>range(3)</code> — это 0, 1, 2.</p>","for i in range(3):\n    print(i)","0\n1\n2",
+[C("Какие числа даёт range(3)?",["1, 2, 3","0, 1, 2","0, 1, 2, 3","1, 2"],"0, 1, 2"),
+F("Допиши функцию:","for i in ___(5):\n    print(i)","range"),
+P("s = 0\nfor i in range(4):\n    s += i\nprint(s)","6"),
+P("for i in range(3):\n    print(i * 2)","0 2 4"),
+P("for i in range(1, 4):\n    print(i)","1 2 3")],[gLp]),
+L(10,"♾️","Цикл while","<p><code>while</code> повторяет код, пока условие истинно. <code>break</code> сразу выходит из цикла, <code>continue</code> пропускает остаток шага. Если условие никогда не станет ложным, цикл будет бесконечным.</p>","n = 3\nwhile n > 0:\n    print(n)\n    n -= 1","3\n2\n1",
+[P("i = 0\nwhile i < 3:\n    i += 1\nprint(i)","3"),
+C("Что делает break?",["Прерывает цикл","Пропускает шаг","Удаляет переменную","Завершает программу"],"Прерывает цикл"),
+P("n = 3\nwhile n > 0:\n    print(n)\n    n -= 1","3 2 1"),
+F("Допиши слово для выхода из цикла:","while True:\n    ___","break"),
+C("Что будет, если в while условие всегда True и нет break?",["Цикл не остановится","Выполнится один раз","Будет ошибка","Цикл пропустится"],"Цикл не остановится")],[gWh])]},
+{t:"Списки и строки",d:"Работаем с данными",L:[
+L(6,"📋","Списки","<p>Список хранит несколько значений в квадратных скобках. Нумерация начинается с 0, а индекс <code>-1</code> — последний элемент. <code>len()</code> считает элементы, <code>append()</code> добавляет в конец.</p>",'fruits = ["яблоко", "груша"]\nfruits.append("слива")\nprint(len(fruits))\nprint(fruits[0])',"3\nяблоко",
+[P("nums = [10, 20, 30]\nprint(nums[1])","20"),P("print(len([1, 2, 3, 4]))","4"),
+F("Допиши метод, который добавляет элемент:","nums.___(5)","append"),
+P("print([1, 2, 3][-1])","3"),
+P("a = [1, 2]\na.append(3)\nprint(a)","[1, 2, 3]")],[gLs]),
+L(8,"🔤","Строки","<p>Строки можно склеивать <code>+</code> и повторять <code>*</code>. Методы <code>.upper()</code> и <code>.lower()</code> меняют регистр, <code>len()</code> считает символы. Срез <code>s[1:4]</code> берёт символы с 1-го по 3-й. F-строка <code>f\"...{x}\"</code> подставляет значения в текст.</p>",'s = "python"\nprint(s.upper())\nprint(s[0])\nprint(s[1:4])\nprint(len(s))',"PYTHON\np\nyth\n6",
+[P('print("ab" * 3)',"ababab"),P('s = "python"\nprint(s[1:4])',"yth"),
+C("Что делает метод .upper()?",["Делает все буквы заглавными","Удаляет пробелы","Считает буквы","Переворачивает строку"],"Делает все буквы заглавными"),
+P('name = "Аня"\nprint(f"Привет, {name}!")',"Привет, Аня!"),
+F("Допиши метод, который делает буквы маленькими:",'print("ABC".___())',"lower")],[gSt])]},
+{t:"Функции",d:"Переиспользуем код",L:[
+L(7,"⚙️","Функции","<p>Функция — это именованный кусок кода, который можно вызывать много раз. Её объявляют словом <code>def</code>, а результат отдают через <code>return</code>.</p>","def add(a, b):\n    return a + b\n\nprint(add(2, 3))","5",
+[F("Допиши слово, которым объявляют функцию:","___ add(a, b):\n    return a + b","def"),
+P("def add(a, b):\n    return a + b\nprint(add(2, 3))","5"),
+C("Что делает return?",["Печатает текст","Возвращает значение из функции","Завершает программу","Создаёт переменную"],"Возвращает значение из функции"),
+P('def greet(name):\n    return "Hi, " + name\nprint(greet("Bob"))',"Hi, Bob")],[gFn])]},
+{t:"Словари и ошибки",d:"Уровень посложнее",L:[
+L(11,"🗂️","Словари","<p>Словарь хранит пары «ключ: значение» в фигурных скобках. Значение берут по ключу: <code>d[\"a\"]</code>. Новую пару добавляют присваиванием, <code>get()</code> безопасно достаёт значение, а <code>for k in d</code> перебирает ключи.</p>",'ages = {"Аня": 15, "Боря": 17}\nprint(ages["Аня"])\nages["Вика"] = 16\nprint(len(ages))',"15\n3",
+[P('d = {"a": 1, "b": 2}\nprint(d["b"])',"2"),P('d = {"a": 1}\nd["c"] = 5\nprint(len(d))',"2"),
+C("Какие скобки используют для словаря?",["Фигурные {}","Квадратные []","Круглые ()","Угловые <>"],"Фигурные {}"),
+P('d = {"x": 1}\nprint(d.get("y", 0))',"0"),
+P('d = {"a": 1, "b": 2}\nfor k in d:\n    print(k)',"a b")],[gDc]),
+L(12,"🛡️","Ошибки try/except","<p>Ошибки в программе называются исключениями. Чтобы программа не падала, опасный код оборачивают в <code>try</code>, а реакцию на ошибку пишут в <code>except</code>. Частые ошибки: <code>ZeroDivisionError</code> (деление на ноль) и <code>ValueError</code> (неверное значение).</p>",'try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print("на ноль делить нельзя")',"на ноль делить нельзя",
+[C("Какой блок ловит ошибку?",["except","catch","error","rescue"],"except"),
+P('try:\n    print(1 / 0)\nexcept ZeroDivisionError:\n    print("ошибка")',"ошибка"),
+F("Допиши слово:",'___:\n    int("abc")\nexcept ValueError:\n    print("не число")',"try"),
+C('Какая ошибка возникнет при int("abc")?',["ValueError","TypeError","NameError","IndexError"],"ValueError"),
+P('try:\n    x = int("5")\n    print(x + 1)\nexcept ValueError:\n    print("no")',"6")])]}
+];
+var ALL=[],N=[];U.forEach(function(u){u.L.forEach(function(l){ALL.push(l);N.push({l:l,t:"t"});N.push({l:l,t:"p"})})});
+var app=document.getElementById("app"),Q;
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function norm(t){return String(t).replace(/"/g,"'").replace(/\s+/g," ").trim().toLowerCase()}
+function isDone(n){return(n.t=="t"?LS.th:LS.done).indexOf(n.l.id)>=0}
+function foot(h,c){return'<div class="foot '+(c||"")+'" id="ft"><div class="fi">'+h+'</div></div>'}
+function head(ttl,i,n,r){return'<div class="lh"><button class="x" aria-label="Закрыть" id="cl">×</button>'+(n?'<div class="bar"><i style="width:'+(i/n*100)+'%"></i></div>':'<div class="ttl">'+ttl+'</div>')+(r?'<div class="stat">'+r+'</div>':"")+'</div>'}
+
+function home(){
+  var nx=N.findIndex(function(n){return!isDone(n)});
+  var h='<div class="top"><h1>Питонизированный</h1><div class="stats"><div class="stat">🔥 '+LS.streak+'</div><div class="stat">⭐ '+LS.xp+'</div></div></div><div class="path">';
+  U.forEach(function(u,ui){
+    h+='<div class="unit">Раздел '+(ui+1)+'. '+u.t+'<small>'+u.d+'</small></div>';
+    u.L.forEach(function(l){["t","p"].forEach(function(t){
+      var i=N.findIndex(function(n){return n.l===l&&n.t===t}),dn=isDone(N[i]),lk=nx>=0&&i>nx;
+      h+='<button class="node '+t+' '+(dn?"done":lk?"lock":"")+'" '+(lk?"disabled":"")+' data-i="'+i+'"><div class="ic">'+(dn?"✓":lk?"🔒":t=="t"?"📖":"✍️")+'</div><div><b>'+(t=="t"?"Теория: ":"Практика: ")+l.t+'</b><span>'+(t=="t"?"Короткое объяснение с примером":"10 заданий, до 5 ошибок")+'</span></div></button>';
+    })});
+  });
+  app.innerHTML=h+'</div>';
+  app.querySelectorAll(".node").forEach(function(b){b.onclick=function(){var n=N[+b.dataset.i];n.t=="t"?theory(n.l):practice(n.l)}});
+}
+function theory(l){
+  app.innerHTML=head("Теория")+'<div class="body"><h2>'+l.ic+" "+l.t+'</h2>'+l.th+'<p>Пример:</p><pre>'+esc(l.ex)+'</pre><div class="out">Результат:<pre>'+esc(l.ou)+'</pre></div></div>'+foot('<button class="btn" id="go">Понятно, к практике</button><button class="btn sec" id="bk">К списку уроков</button>');
+  document.getElementById("cl").onclick=home;
+  document.getElementById("bk").onclick=function(){if(LS.th.indexOf(l.id)<0)LS.th.push(l.id);save();home()};
+  document.getElementById("go").onclick=function(){if(LS.th.indexOf(l.id)<0)LS.th.push(l.id);save();practice(l)};
+}
+function anyTask(l){var n=l.q.length+l.g.length,i=RI(0,n-1);return i<l.q.length?l.q[i]:l.g[i-l.q.length]()}
+function build(l){
+  var idx=ALL.indexOf(l),out=[],seen={};
+  function add(t){var k=t.q+"|"+(t.c||"");if(seen[k])return;seen[k]=1;if(t.k=="c")t=Object.assign({},t,{o:shuf(t.o)});out.push(t)}
+  shuf(l.q).forEach(add);
+  for(var n=0;n<60&&out.length<10&&l.g.length;n++)add(pick(l.g)());
+  for(n=0;n<80&&out.length<10&&idx>0;n++)add(anyTask(ALL[RI(0,idx-1)]));
+  return shuf(out).slice(0,10);
+}
+function practice(l){Q={l:l,tasks:build(l),i:0,err:0,ok:0,sel:null};ask()}
+function ask(){
+  var t=Q.tasks[Q.i],h=head("",Q.i,Q.tasks.length,"❌ "+Q.err+"/5");
+  h+='<div class="body"><h2>'+esc(t.q)+'</h2>'+(t.c?'<pre>'+esc(t.c)+'</pre>':"");
+  if(t.k=="c")h+='<div class="opts">'+t.o.map(function(o,j){return'<button class="opt" data-j="'+j+'">'+esc(o)+'</button>'}).join("")+'</div>';
+  else h+='<input class="ans" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Твой ответ">';
+  app.innerHTML=h+'</div>'+foot('<button class="btn" id="ck" disabled>Проверить</button>');
+  var ck=document.getElementById("ck");Q.sel=null;
+  if(t.k=="c")app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){app.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");Q.sel=t.o[+b.dataset.j];ck.disabled=false}});
+  else{var inp=document.getElementById("in");inp.oninput=function(){Q.sel=inp.value;ck.disabled=!inp.value.trim()};inp.onkeydown=function(e){if(e.key=="Enter"&&!ck.disabled)ck.click()};inp.focus()}
+  ck.onclick=check;
+  document.getElementById("cl").onclick=home;
+}
+function check(){
+  var t=Q.tasks[Q.i],ok=t.k=="c"?Q.sel===t.a:t.a.some(function(a){return norm(a)===norm(Q.sel)});
+  if(ok)Q.ok++;else Q.err++;
+  var dead=Q.err>5,last=Q.i==Q.tasks.length-1,ans=t.k=="c"?t.a:t.a[0],ft=document.getElementById("ft");
+  document.querySelector(".lh .stat").textContent="❌ "+Q.err+"/5";
+  ft.className="foot "+(ok?"ok":"bad");
+  ft.firstChild.innerHTML='<div class="fbr"><div class="fic">'+(ok?"✓":"✕")+'</div><div class="fbt"><b>'+(ok?"Верно!":"Неверно")+'</b>'+(ok?"":'<span>Правильный ответ:</span><pre class="ca">'+esc(ans)+'</pre>')+(!ok&&!dead&&Q.err==5?'<span>Ещё одна ошибка — и практика начнётся заново.</span>':"")+'</div></div><button class="btn" id="nx">'+(dead||last?"Завершить":"Дальше")+'</button>';
+  app.querySelectorAll(".opt").forEach(function(b){b.disabled=true});
+  var inp=document.getElementById("in");if(inp)inp.disabled=true;
+  var nx=document.getElementById("nx");nx.focus();
+  nx.onclick=function(){if(dead)return finish(false);if(last)return finish(true);Q.i++;ask()};
+}
+function finish(win){
+  var xp=win?10+Math.max(0,5-Q.err)*2:0;
+  if(win){
+    if(LS.done.indexOf(Q.l.id)<0){LS.done.push(Q.l.id);LS.xp+=xp}else xp=0;
+    var t=new Date(),td=t.toDateString(),y=new Date(t-864e5).toDateString();
+    if(LS.day!==td){LS.streak=LS.day===y?LS.streak+1:1;LS.day=td}
+    save();
+  }
+  app.innerHTML='<div class="body end '+(win?"":"fail")+'"><div class="big">'+(win?"🎉":"💔")+'</div><h2>'+(win?"Практика пройдена!":"Больше 5 ошибок")+'</h2><p>'+(win?"Верных ответов: "+Q.ok+" из "+Q.tasks.length:"Ничего страшного. Задания будут новыми, попробуй ещё раз с начала.")+'</p><div class="xp">'+(win?(xp?"+"+xp+" ⭐":"Повторено ✓"):"Начнём заново")+'</div></div>'+foot(win?'<button class="btn" id="hm">Продолжить</button>':'<button class="btn" id="rt">Начать заново</button><button class="btn sec" id="th">Перечитать теорию</button><button class="btn sec" id="hm">К списку уроков</button>');
+  document.getElementById("hm").onclick=home;
+  var rt=document.getElementById("rt");if(rt)rt.onclick=function(){practice(Q.l)};
+  var th=document.getElementById("th");if(th)th.onclick=function(){theory(Q.l)};
+}
+home();
+</script>
+</body>
+</html>
